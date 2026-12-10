@@ -1,0 +1,2772 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Guía Rápida de Despliegue Técnico: Integración WhatsApp Cloud API con Microsoft SQL Server y Node.js</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --error-container: #fff1f1;
+      --on-error: #ffffff;
+
+      /* Code surface tokens */
+      --code-bg: #161616;
+      --code-header-bg: #262626;
+      --code-ink: #f4f4f4;
+      --code-muted: #a8a8a8;
+      --code-accent: #78a9ff;
+      --code-green: #42be65;
+      --code-border: #393939;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Semantic */
+      --positive: #198038;
+      --warning: #8e6a00;
+      --warning-bar: #f1c21b;
+      --warning-container: #fcf4d6;
+      --focus: #0f62fe;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Type scale - Narrative */
+      --display-size: clamp(2.125rem, 1.4rem + 2.4vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.4vw, 1.3125rem);
+      --body-size: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .headline-display {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: 0;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline-display strong { font-weight: 600; }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-title strong { font-weight: 600; }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .prose {
+      max-width: 65ch;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .prose-muted {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: 0;
+      font-size: 0.9375rem;
+    }
+
+    code.inline-code {
+      font-family: var(--font-label);
+      font-size: 0.875em;
+      background: var(--surface-container-low);
+      border: var(--rule);
+      padding: 0.1em 0.35em;
+      color: var(--on-surface);
+    }
+
+    /* Masthead / Header */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm) var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .tag--neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag--positive {
+      background: var(--tertiary-container);
+      color: var(--on-surface);
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border: 1px solid transparent;
+      border-radius: 0;
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn--compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .btn--primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn--primary:hover { background: var(--primary-hover); }
+    .btn--primary:active { background: var(--on-surface); }
+
+    .btn--secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn--secondary:hover { background: var(--surface-container-low); }
+
+    .btn--ghost {
+      background: transparent;
+      color: var(--primary);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn--ghost:hover { background: var(--surface-container-low); }
+
+    .btn--danger-ghost {
+      background: transparent;
+      color: var(--error);
+      border-color: var(--error);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn--danger-ghost:hover { background: var(--error-container); }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .kpi-tile--key {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: 1.75rem;
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .kpi-helper {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Layout with left index rail on desktop */
+    .doc-shell {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .doc-rail {
+      position: sticky;
+      top: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .side-nav {
+      display: grid;
+      border-top: var(--rule);
+    }
+    .side-nav a {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--rule);
+      border-left: 2px solid transparent;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .side-nav a:hover {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .side-nav a.is-active {
+      border-left: var(--indicator);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .side-nav .nav-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .doc-main {
+      display: grid;
+      gap: var(--space-2xl);
+    }
+
+    /* Sections */
+    .doc-section {
+      display: grid;
+      gap: var(--space-lg);
+      scroll-margin-top: var(--space-lg);
+    }
+    .section-head {
+      display: grid;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    /* Flat gray layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .layer--compact {
+      padding: var(--space-md);
+      gap: var(--space-sm);
+    }
+    .layer .layer-nested {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+
+    /* Notifications / Callouts */
+    .callout {
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: flex;
+      gap: var(--space-md);
+      align-items: flex-start;
+    }
+    .callout--positive { border-left-color: var(--tertiary); }
+    .callout--warning { border-left-color: var(--warning-bar); }
+    .callout--error { border-left-color: var(--error); }
+    .callout-icon {
+      color: var(--primary);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .callout--positive .callout-icon { color: var(--tertiary); }
+    .callout--warning .callout-icon { color: var(--warning); }
+    .callout--error .callout-icon { color: var(--error); }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+      text-align: left;
+    }
+    table.carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+    table.carbon-table tbody tr {
+      border-bottom: var(--rule);
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    table.carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+    }
+    table.carbon-table .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    table.carbon-table tr.row-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .tab-btn.is-active {
+      border-bottom: var(--indicator);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Code blocks */
+    .code-shell {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border: 1px solid var(--code-border);
+      display: grid;
+    }
+    .code-bar {
+      background: var(--code-header-bg);
+      padding: var(--space-xs) var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: 1px solid var(--code-border);
+    }
+    .code-filename {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--code-muted);
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 32px;
+      padding: var(--space-xs) var(--space-sm);
+      background: transparent;
+      border: 1px solid var(--code-border);
+      color: var(--code-ink);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .copy-btn:hover {
+      background: var(--code-border);
+    }
+    .copy-btn.is-copied {
+      border-color: var(--code-green);
+      color: var(--code-green);
+    }
+    pre.code-pre {
+      margin: 0;
+      padding: var(--space-md);
+      overflow-x: auto;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--code-ink);
+      tab-size: 2;
+    }
+
+    /* Checklists (Prerequisites & Validation) */
+    .check-list {
+      display: grid;
+      border-top: var(--rule);
+    }
+    .check-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: start;
+      padding: var(--space-md) var(--space-sm);
+      border-bottom: var(--rule);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .check-item:hover {
+      background: var(--surface-container-low);
+    }
+    .check-item.is-done {
+      background: var(--surface-container-low);
+    }
+    .check-box {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .check-label {
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .check-title {
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .check-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* 5 Stages */
+    .stage-list {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .stage-card {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      border-left: 3px solid var(--outline);
+      transition: border-color var(--dur-short) var(--ease-out);
+    }
+    .stage-card.is-done {
+      border-left-color: var(--tertiary);
+    }
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .stage-title-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .stage-num {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      background: var(--on-surface);
+      color: var(--background);
+      padding: var(--space-xs) var(--space-sm);
+      white-space: nowrap;
+    }
+    .stage-card.is-done .stage-num {
+      background: var(--tertiary);
+    }
+    .stage-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .stage-toggle[aria-pressed="true"] {
+      background: var(--tertiary-container);
+      border-color: var(--tertiary);
+      color: var(--on-surface);
+    }
+
+    .step-bullets {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Interactive Flow Simulator */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .flow-steps-rail {
+      display: grid;
+      border-top: var(--rule);
+    }
+    .flow-step-btn {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      text-align: left;
+      width: 100%;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 48px;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--rule);
+      border-left: 2px solid transparent;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .flow-step-btn:hover {
+      background: var(--surface-container-low);
+    }
+    .flow-step-btn.is-active {
+      background: var(--surface-container-low);
+      border-left: var(--indicator);
+    }
+    .flow-step-idx {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .flow-step-name {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .flow-inspector {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .sql-row-preview {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .sql-field {
+      display: grid;
+      gap: 2px;
+    }
+    .sql-field-val {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+
+    /* Cost Calculator */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .input-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .number-input {
+      height: 40px;
+      padding: 0 var(--space-md);
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      font-family: var(--font-label);
+      font-size: 1rem;
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .range-input {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 40px;
+      cursor: pointer;
+    }
+    .controls-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 140px;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .chart-box {
+      position: relative;
+      min-height: 280px;
+      height: 280px;
+      width: 100%;
+      background: var(--background);
+      padding: var(--space-md);
+      border: var(--rule);
+    }
+
+    /* Architecture SVG */
+    .arch-diagram-wrap {
+      background: var(--surface-container-low);
+      border: var(--rule);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+    .arch-svg {
+      display: block;
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+    }
+
+    /* Diagnostic simulator */
+    .diag-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .select-wrap {
+      display: grid;
+      gap: var(--space-xs);
+      flex: 1 1 280px;
+    }
+    .carbon-select {
+      height: 40px;
+      padding: 0 var(--space-xl) 0 var(--space-md);
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+
+    /* Toast status */
+    .status-banner {
+      display: none;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-left: 3px solid var(--tertiary);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .status-banner.is-visible {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Footer */
+    .doc-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .doc-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .doc-rail {
+        position: static;
+      }
+      .side-nav {
+        grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      }
+      .flow-grid,
+      .calc-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .doc-rail {
+        display: none;
+      }
+      .controls-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .check-item {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+      .check-item .tag {
+        grid-column: 2;
+        justify-self: start;
+      }
+    }
+
+    @media print {
+      .doc-rail,
+      .action-bar,
+      .copy-btn,
+      .stage-toggle,
+      .btn {
+        display: none !important;
+      }
+      .doc-shell {
+        grid-template-columns: 1fr;
+      }
+      .code-shell {
+        break-inside: avoid;
+      }
+      .stage-card {
+        break-inside: avoid;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-meta">
+        <p class="mono-label">TI &amp; Infraestructura · Procedimiento Operativo Estándar</p>
+        <div class="tag-row">
+          <span class="tag">WhatsApp Cloud API v19.0</span>
+          <span class="tag tag--neutral">SQL Server 2017+</span>
+          <span class="tag tag--neutral">Node.js 18+ LTS</span>
+          <span class="tag tag--positive">Conexión Directa</span>
+        </div>
+      </div>
+
+      <h1 class="headline-display">Guía Rápida de Despliegue Técnico: <strong>Integración WhatsApp Cloud API con Microsoft SQL Server y Node.js</strong></h1>
+
+      <p class="prose">
+        Manual de implementación paso a paso para conectar el sistema corporativo de Selección y Reclutamiento directamente con Meta Business Platform mediante un backend Node.js/Express y Stored Procedures en T-SQL. La arquitectura elimina intermediarios SaaS, conserva la propiedad íntegra de los datos en la base interna y opera sin costos fijos por licencia de usuario o estación de trabajo.
+      </p>
+
+      <div class="action-bar">
+        <button type="button" class="btn btn--primary" onclick="exportDeploymentReport()">
+          <span>Exportar informe técnico (.txt)</span>
+          <i data-lucide="download" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="btn btn--secondary" onclick="printGuide()">
+          <span>Imprimir / Guardar PDF</span>
+          <i data-lucide="printer" aria-hidden="true"></i>
+        </button>
+        <button type="button" id="reset-progress-btn" class="btn btn--danger-ghost" data-armed="false" onclick="handleResetProgress(this)">
+          <span>Reiniciar verificación</span>
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite">
+        <span id="status-banner-text"></span>
+        <button type="button" class="btn btn--compact btn--ghost" onclick="hideStatusBanner()">Cerrar</button>
+      </div>
+
+      <!-- KPI STRIP -->
+      <div class="kpi-grid" aria-label="Indicadores clave de despliegue">
+        <div class="kpi-tile kpi-tile--key">
+          <span class="mono-label">Progreso de Despliegue</span>
+          <span class="kpi-value" id="kpi-progress">0 / 14</span>
+          <span class="kpi-helper" id="kpi-progress-helper">Requisitos, etapas y validaciones</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Licenciamiento Mensual</span>
+          <span class="kpi-value">$0 CLP</span>
+          <span class="kpi-helper">Usuarios y reclutadores ilimitados</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Plantilla Utility (Chile +56)</span>
+          <span class="kpi-value">~$24 CLP</span>
+          <span class="kpi-helper">$0.025 USD por ventana de 24 horas</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Respuesta Quick Reply</span>
+          <span class="kpi-value">$0 CLP</span>
+          <span class="kpi-helper">Acuse en tiempo real dentro de 24h</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- TWO-COLUMN SHELL -->
+    <div class="doc-shell">
+      <aside class="doc-rail" aria-label="Índice de secciones">
+        <p class="mono-label">Índice Técnico</p>
+        <nav class="side-nav" id="side-nav">
+          <a href="#sec-inventario" class="is-active" onclick="setActiveNav(this)">
+            <span class="nav-num">01</span>
+            <span>Inventario y Arquitectura</span>
+          </a>
+          <a href="#sec-requisitos" onclick="setActiveNav(this)">
+            <span class="nav-num">02</span>
+            <span>Requisitos Previos</span>
+          </a>
+          <a href="#sec-instalacion" onclick="setActiveNav(this)">
+            <span class="nav-num">03</span>
+            <span>Instalación en 5 Etapas</span>
+          </a>
+          <a href="#sec-flujo" onclick="setActiveNav(this)">
+            <span class="nav-num">04</span>
+            <span>Flujo y Modelo de Cobro</span>
+          </a>
+          <a href="#sec-validacion" onclick="setActiveNav(this)">
+            <span class="nav-num">05</span>
+            <span>Validación Rápida</span>
+          </a>
+        </nav>
+
+        <div class="layer layer--compact">
+          <span class="mono-label">Resumen de Estado</span>
+          <div class="sql-field">
+            <span class="mono-label">Pre-requisitos</span>
+            <span class="sql-field-val" id="rail-prereqs">0 / 5 listos</span>
+          </div>
+          <div class="sql-field">
+            <span class="mono-label">Etapas Instalación</span>
+            <span class="sql-field-val" id="rail-stages">0 / 5 completadas</span>
+          </div>
+          <div class="sql-field">
+            <span class="mono-label">Pruebas Validación</span>
+            <span class="sql-field-val" id="rail-validations">0 / 4 aprobadas</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="doc-main">
+        <!-- SECTION 1: INVENTORY & ARCHITECTURE -->
+        <section id="sec-inventario" class="doc-section">
+          <div class="section-head">
+            <span class="mono-label">Sección 01 · Arquitectura e Inventario</span>
+            <h2 class="section-title">La arquitectura encapsula Meta Cloud API detrás de un <strong>servicio propio en Node.js conectado por Stored Procedures a SQL Server</strong></h2>
+          </div>
+
+          <p class="prose">
+            Para evitar acoplar las llamadas de Meta directamente en los controladores de RR.HH. —y al mismo tiempo eliminar costos de intermediación por mensaje—, la solución utiliza un adaptador interno (<code class="inline-code">WhatsAppMetaAdapter</code> + <code class="inline-code">NotificationService</code>), un endpoint receptor protegido con firma HMAC-SHA256 y cuatro procedimientos almacenados atómicos en T-SQL.
+          </p>
+
+          <!-- ARCHITECTURE SVG SCHEMATIC -->
+          <div class="arch-diagram-wrap" aria-label="Diagrama de bloques de arquitectura">
+            <svg class="arch-svg" viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flujo técnico entre Postulante, Meta Cloud API, Backend Node.js Express, Microsoft SQL Server y Panel RR.HH.">
+              <defs>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f62fe"/>
+                </marker>
+                <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#198038"/>
+                </marker>
+                <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#525252"/>
+                </marker>
+              </defs>
+
+              <!-- Tier 1: Postulante -->
+              <rect x="20" y="20" width="210" height="74" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+              <text x="34" y="42" font-family="IBM Plex Mono, monospace" font-size="10" fill="#525252">01 · POSTULANTE (MÓVIL)</text>
+              <text x="34" y="62" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">WhatsApp Cliente</text>
+              <text x="34" y="80" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#525252">Botones Quick Reply / Acuse</text>
+
+              <!-- Tier 2: Meta Cloud API -->
+              <rect x="20" y="136" width="210" height="94" fill="#f4f4f4" stroke="#0f62fe" stroke-width="1.5"/>
+              <text x="34" y="158" font-family="IBM Plex Mono, monospace" font-size="10" fill="#0f62fe">02 · META CLOUD API v19.0</text>
+              <text x="34" y="178" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#161616">Graph API &amp; Webhook</text>
+              <text x="34" y="196" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#525252">Outbound: Plantilla UTILITY</text>
+              <text x="34" y="213" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#525252">Inbound: POST firma HMAC-SHA256</text>
+
+              <!-- Arrows 1 <-> 2 -->
+              <line x1="95" y1="136" x2="95" y2="96" stroke="#0f62fe" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+              <line x1="155" y1="94" x2="155" y2="134" stroke="#198038" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+              <text x="32" y="119" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#0f62fe">Citación</text>
+              <text x="163" y="119" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#198038">Clic botón</text>
+
+              <!-- Tier 3: Backend Node.js / NGINX -->
+              <rect x="290" y="20" width="280" height="210" fill="#f4f4f4" stroke="#161616" stroke-width="1.5"/>
+              <rect x="290" y="20" width="280" height="28" fill="#161616"/>
+              <text x="304" y="38" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#ffffff">03 · NGINX HTTPS → NODE.JS / EXPRESS (PM2)</text>
+
+              <rect x="306" y="62" width="248" height="68" fill="#ffffff" stroke="#e0e0e0" stroke-width="1"/>
+              <text x="318" y="81" font-family="IBM Plex Mono, monospace" font-size="10" fill="#0f62fe">OUTBOUND · NotificationService</text>
+              <text x="318" y="99" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#161616">Normaliza E.164 (569XXXXXXXX)</text>
+              <text x="318" y="116" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#525252">Envía plantilla citacion_entrevista_laboral</text>
+
+              <rect x="306" y="144" width="248" height="72" fill="#ffffff" stroke="#e0e0e0" stroke-width="1"/>
+              <text x="318" y="163" font-family="IBM Plex Mono, monospace" font-size="10" fill="#198038">INBOUND · WebhookController</text>
+              <text x="318" y="181" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#161616">Valida x-hub-signature-256 + 200 OK</text>
+              <text x="318" y="198" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#525252">Procesa type: "button" → acuse $0 CLP</text>
+
+              <!-- Arrows 2 <-> 3 -->
+              <line x1="290" y1="154" x2="232" y2="154" stroke="#0f62fe" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+              <line x1="230" y1="186" x2="288" y2="186" stroke="#198038" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+              <text x="236" y="146" font-family="IBM Plex Mono, monospace" font-size="9" fill="#0f62fe">POST /messages</text>
+              <text x="235" y="201" font-family="IBM Plex Mono, monospace" font-size="9" fill="#198038">POST /webhook</text>
+
+              <!-- Tier 4: SQL Server -->
+              <rect x="630" y="20" width="230" height="210" fill="#f4f4f4" stroke="#161616" stroke-width="1.5"/>
+              <rect x="630" y="20" width="230" height="28" fill="#0f62fe"/>
+              <text x="644" y="38" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#ffffff">04 · SQL SERVER (PUERTO 1433)</text>
+
+              <text x="644" y="68" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#161616">Tablas Operativas</text>
+              <text x="644" y="86" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#525252">• dbo.candidates</text>
+              <text x="644" y="102" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#525252">• dbo.interviews</text>
+
+              <line x1="644" y1="116" x2="846" y2="116" stroke="#e0e0e0" stroke-width="1"/>
+              <text x="644" y="135" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#161616">Stored Procedures T-SQL</text>
+              <text x="644" y="154" font-family="IBM Plex Mono, monospace" font-size="10" fill="#161616">sp_upsert_candidate</text>
+              <text x="644" y="171" font-family="IBM Plex Mono, monospace" font-size="10" fill="#161616">sp_create_interview</text>
+              <text x="644" y="188" font-family="IBM Plex Mono, monospace" font-size="10" fill="#198038">sp_process_whatsapp_response</text>
+              <text x="644" y="205" font-family="IBM Plex Mono, monospace" font-size="10" fill="#161616">sp_get_interviews_dashboard</text>
+
+              <!-- Arrows 3 <-> 4 -->
+              <line x1="570" y1="96" x2="628" y2="96" stroke="#0f62fe" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+              <line x1="570" y1="184" x2="628" y2="184" stroke="#198038" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+              <text x="576" y="88" font-family="IBM Plex Mono, monospace" font-size="9" fill="#0f62fe">mssql</text>
+              <text x="576" y="176" font-family="IBM Plex Mono, monospace" font-size="9" fill="#198038">OUTPUT</text>
+
+              <!-- Tier 5: Panel RRHH -->
+              <rect x="290" y="264" width="570" height="58" fill="#ffffff" stroke="#161616" stroke-width="1.5"/>
+              <text x="306" y="286" font-family="IBM Plex Mono, monospace" font-size="10" fill="#525252">05 · PANEL WEB RR.HH. (FRONT-END CORPORATIVO)</text>
+              <text x="306" y="306" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#161616">Monitoreo en tiempo real: PENDIENTE → CONFIRMADA / REAGENDAR · Disparo masivo o individual</text>
+
+              <line x1="745" y1="230" x2="745" y2="262" stroke="#525252" stroke-width="1.5" marker-end="url(#arrow-gray)"/>
+              <line x1="430" y1="264" x2="430" y2="232" stroke="#0f62fe" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+            </svg>
+          </div>
+
+          <!-- INVENTORY TABLE -->
+          <div class="table-wrap">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th>Artefacto / Componente</th>
+                  <th>Formato</th>
+                  <th>Responsabilidad en el Despliegue</th>
+                  <th>Ubicación / Destino</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Informe de Arquitectura y Pasos de Conexión</strong></td>
+                  <td><code class="inline-code">PDF / DOCX</code></td>
+                  <td>Diagrama de bloques Meta ↔ Express ↔ SQL Server, análisis de payload y criterios de aprobación de plantillas <code class="inline-code">UTILITY</code>.</td>
+                  <td>Repositorio Documental TI</td>
+                </tr>
+                <tr>
+                  <td><strong>Script Consolidado T-SQL (<code class="inline-code">schema_and_sps.sql</code>)</strong></td>
+                  <td><code class="inline-code">.sql</code></td>
+                  <td>Tablas <code class="inline-code">dbo.candidates</code> e <code class="inline-code">dbo.interviews</code> con restricción <code class="inline-code">CHECK</code> + 4 Stored Procedures (<code class="inline-code">MERGE</code>, <code class="inline-code">OUTPUT</code>, <code class="inline-code">OFFSET/FETCH</code>).</td>
+                  <td>Microsoft SQL Server (SSMS)</td>
+                </tr>
+                <tr>
+                  <td><strong>Archivo de Variables de Entorno (<code class="inline-code">.env</code>)</strong></td>
+                  <td><code class="inline-code">.env</code></td>
+                  <td>Credenciales de conexión <code class="inline-code">mssql</code> (puerto 1433) y llaves de Meta (<code class="inline-code">META_WHATSAPP_TOKEN</code>, <code class="inline-code">META_APP_SECRET</code>, <code class="inline-code">META_WEBHOOK_VERIFY_TOKEN</code>).</td>
+                  <td>Servidor Backend (permisos <code class="inline-code">600</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Servidor Webhook &amp; Wrapper Interno</strong></td>
+                  <td><code class="inline-code">Node.js / Express</code></td>
+                  <td>Rutas <code class="inline-code">GET/POST /api/webhook/whatsapp</code>, validación HMAC-SHA256, respuesta <code class="inline-code">200 OK</code> inmediata y adaptador <code class="inline-code">WhatsAppMetaAdapter</code>.</td>
+                  <td>Proceso administrado vía <code class="inline-code">PM2</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- INTERACTIVE ARTIFACT CODE INSPECTOR -->
+          <div class="layer">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <div>
+                <span class="mono-label">Inspector de Artefactos Generados</span>
+                <p class="prose-muted">Seleccione un archivo para revisar y copiar su contenido exacto previo al despliegue.</p>
+              </div>
+            </div>
+
+            <div class="tab-bar" role="tablist" aria-label="Archivos generados del proyecto">
+              <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-artifact="sql" onclick="selectArtifactTab('sql', this)">schema_and_sps.sql</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-artifact="env" onclick="selectArtifactTab('env', this)">.env</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-artifact="webhook" onclick="selectArtifactTab('webhook', this)">webhook.routes.js</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-artifact="service" onclick="selectArtifactTab('service', this)">mssql.service.js</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-artifact="template" onclick="selectArtifactTab('template', this)">plantilla_meta.json</button>
+            </div>
+
+            <div class="code-shell">
+              <div class="code-bar">
+                <span class="code-filename" id="artifact-filename">schema_and_sps.sql — T-SQL Consolidado (SSMS)</span>
+                <button type="button" class="copy-btn" onclick="copyCurrentArtifact(this)">
+                  <i data-lucide="copy" aria-hidden="true"></i>
+                  <span>Copiar archivo</span>
+                </button>
+              </div>
+              <pre class="code-pre"><code id="artifact-code-content"></code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: PREREQUISITES -->
+        <section id="sec-requisitos" class="doc-section">
+          <div class="section-head">
+            <span class="mono-label">Sección 02 · Requisitos Previos de Infraestructura</span>
+            <h2 class="section-title">Cinco condiciones de red, runtime y cuentas Meta que deben <strong>verificarse antes de ejecutar el despliegue</strong></h2>
+          </div>
+
+          <div class="callout callout--warning">
+            <i data-lucide="shield-alert" class="callout-icon" aria-hidden="true"></i>
+            <div>
+              <strong>Requisito crítico de seguridad y TLS:</strong> Meta Cloud API rechaza endpoints HTTP sin cifrado y exige certificado SSL/TLS válido en producción. Asimismo, el proxy inverso NGINX debe reenviar el payload JSON sin alteraciones para que la firma <code class="inline-code">x-hub-signature-256</code> coincida bit a bit con el cálculo HMAC-SHA256.
+            </div>
+          </div>
+
+          <div class="check-list" id="prereq-list">
+            <div class="check-item" id="row-p1">
+              <input type="checkbox" class="check-box" id="chk-p1" onchange="toggleChecklist('prereqs', 'p1', this.checked)">
+              <label for="chk-p1" class="check-label">
+                <span class="check-title">1. Microsoft SQL Server 2017+ (Puerto TCP 1433)</span>
+                <span class="check-desc">Instancia activa accesible desde el servidor Node.js por puerto 1433, base <code class="inline-code">recruitment_db</code> creada, SSMS disponible y usuario SQL con permisos <code class="inline-code">EXECUTE</code> sobre <code class="inline-code">dbo.sp_*</code>.</span>
+              </label>
+              <span class="tag tag--neutral">Puerto 1433</span>
+            </div>
+
+            <div class="check-item" id="row-p2">
+              <input type="checkbox" class="check-box" id="chk-p2" onchange="toggleChecklist('prereqs', 'p2', this.checked)">
+              <label for="chk-p2" class="check-label">
+                <span class="check-title">2. Node.js 18+ LTS y Gestor PM2</span>
+                <span class="check-desc">Runtime Node.js 18 LTS o superior instalado en el servidor de aplicaciones Linux/Windows, acceso a registro <code class="inline-code">npm</code> y gestor <code class="inline-code">pm2</code> para mantener el proceso activo ante reinicios.</span>
+              </label>
+              <span class="tag tag--neutral">Node 18+ LTS</span>
+            </div>
+
+            <div class="check-item" id="row-p3">
+              <input type="checkbox" class="check-box" id="chk-p3" onchange="toggleChecklist('prereqs', 'p3', this.checked)">
+              <label for="chk-p3" class="check-label">
+                <span class="check-title">3. Dominio Público HTTPS y Proxy Inverso NGINX</span>
+                <span class="check-desc">Subdominio corporativo (ej. <code class="inline-code">api.example.com</code>) apuntando al servidor con certificado SSL válido y bloque <code class="inline-code">proxy_pass</code> hacia el puerto local de Express (<code class="inline-code">3000</code>).</span>
+              </label>
+              <span class="tag tag--neutral">HTTPS / TLS 1.2+</span>
+            </div>
+
+            <div class="check-item" id="row-p4">
+              <input type="checkbox" class="check-box" id="chk-p4" onchange="toggleChecklist('prereqs', 'p4', this.checked)">
+              <label for="chk-p4" class="check-label">
+                <span class="check-title">4. Meta Business Suite (Verificación y Medio de Pago)</span>
+                <span class="check-desc">Cuenta comercial verificada en <code class="inline-code">business.facebook.com</code> (razón social/RUT) y tarjeta corporativa ingresada para facturación directa en USD (incluye 1.000 conversaciones Service gratis/mes).</span>
+              </label>
+              <span class="tag tag--neutral">Business Suite</span>
+            </div>
+
+            <div class="check-item" id="row-p5">
+              <input type="checkbox" class="check-box" id="chk-p5" onchange="toggleChecklist('prereqs', 'p5', this.checked)">
+              <label for="chk-p5" class="check-label">
+                <span class="check-title">5. WhatsApp Cloud API v19.0 y Plantilla Aprobada</span>
+                <span class="check-desc">App configurada en <code class="inline-code">developers.facebook.com</code> con <code class="inline-code">META_PHONE_NUMBER_ID</code>, token permanente, <code class="inline-code">META_APP_SECRET</code> y plantilla <code class="inline-code">citacion_entrevista_laboral</code> aprobada como <code class="inline-code">UTILITY</code>.</span>
+              </label>
+              <span class="tag tag--neutral">Graph API v19.0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: 5-STAGE INSTALLATION -->
+        <section id="sec-instalacion" class="doc-section">
+          <div class="section-head">
+            <span class="mono-label">Sección 03 · Procedimiento Paso a Paso</span>
+            <h2 class="section-title">Instalación y puesta en marcha en <strong>cinco etapas secuenciales</strong></h2>
+          </div>
+
+          <p class="prose">
+            Ejecute cada etapa en el orden indicado. Marque la casilla de verificación al concluir cada bloque para registrar el avance del despliegue en su sesión técnica.
+          </p>
+
+          <div class="stage-list">
+            <!-- ETAPA 1 -->
+            <article class="stage-card" id="stage-card-s1">
+              <div class="stage-header">
+                <div class="stage-title-group">
+                  <span class="stage-num">ETAPA 01</span>
+                  <h3 class="subhead">Ejecución del Script T-SQL y Validación en SSMS</h3>
+                </div>
+                <button type="button" class="stage-toggle" id="btn-stage-s1" aria-pressed="false" onclick="toggleStageButton('s1')">
+                  <i data-lucide="check-square" aria-hidden="true"></i>
+                  <span>Marcar etapa lista</span>
+                </button>
+              </div>
+              <ol class="step-bullets">
+                <li>Abra SQL Server Management Studio (SSMS), conéctese a la instancia y abra una nueva consulta (<code class="inline-code">Ctrl + N</code>) sobre la base <code class="inline-code">recruitment_db</code>.</li>
+                <li>Ejecute el script consolidado (<code class="inline-code">schema_and_sps.sql</code>) respetando los separadores de lote <code class="inline-code">GO</code> entre cada <code class="inline-code">CREATE OR ALTER PROCEDURE</code>.</li>
+                <li>Verifique que <code class="inline-code">dbo.interviews</code> utilice <code class="inline-code">VARCHAR(20)</code> con la restricción <code class="inline-code">CHK_interview_status</code> (<code class="inline-code">PENDIENTE</code>, <code class="inline-code">CONFIRMADA</code>, <code class="inline-code">REAGENDAR</code>, <code class="inline-code">CANCELADA</code>).</li>
+                <li>Ejecute el bloque de prueba unitaria T-SQL para confirmar el ciclo <code class="inline-code">sp_upsert_candidate</code> → <code class="inline-code">sp_create_interview</code> → <code class="inline-code">sp_process_whatsapp_response</code>.</li>
+              </ol>
+              <div class="code-shell">
+                <div class="code-bar">
+                  <span class="code-filename">SSMS — Prueba rápida de integridad T-SQL</span>
+                  <button type="button" class="copy-btn" onclick="copyTextById('code-stage-1', this)">
+                    <i data-lucide="copy" aria-hidden="true"></i>
+                    <span>Copiar</span>
+                  </button>
+                </div>
+                <pre class="code-pre"><code id="code-stage-1">DECLARE @cand_id INT, @int_id INT, @res_id INT, @res_name VARCHAR(120), @res_job VARCHAR(100);
+EXEC dbo.sp_upsert_candidate @p_full_name = 'Pablo Olivares', @p_phone = '56912345678', @p_email = 'pablo@example.com', @p_candidate_id = @cand_id OUTPUT;
+DECLARE @fecha DATETIME2 = DATEADD(DAY, 2, SYSDATETIME());
+EXEC dbo.sp_create_interview @p_candidate_id = @cand_id, @p_job_position = 'Desarrollador Full Stack', @p_scheduled_at = @fecha, @p_location_or_link = 'Av. Providencia 1234, Of. 502', @p_whatsapp_msg_id = 'wamid.HBgL12345', @p_interview_id = @int_id OUTPUT;
+EXEC dbo.sp_process_whatsapp_response @p_phone = '56912345678', @p_new_status = 'CONFIRMADA', @p_msg_id = 'wamid.RESPUESTA_1', @p_interview_id = @res_id OUTPUT, @p_candidate_name = @res_name OUTPUT, @p_job_position = @res_job OUTPUT;
+EXEC dbo.sp_get_interviews_dashboard @p_status_filter = 'CONFIRMADA';</code></pre>
+              </div>
+            </article>
+
+            <!-- ETAPA 2 -->
+            <article class="stage-card" id="stage-card-s2">
+              <div class="stage-header">
+                <div class="stage-title-group">
+                  <span class="stage-num">ETAPA 02</span>
+                  <h3 class="subhead">Instalación de Dependencias Node.js y Estructura de Servicio</h3>
+                </div>
+                <button type="button" class="stage-toggle" id="btn-stage-s2" aria-pressed="false" onclick="toggleStageButton('s2')">
+                  <i data-lucide="check-square" aria-hidden="true"></i>
+                  <span>Marcar etapa lista</span>
+                </button>
+              </div>
+              <ol class="step-bullets">
+                <li>Confirme que el servidor cuente con Node.js 18+ LTS (<code class="inline-code">node -v</code>).</li>
+                <li>Cree el directorio de la aplicación e instale el driver oficial <code class="inline-code">mssql</code> junto con <code class="inline-code">express</code>, <code class="inline-code">axios</code> y <code class="inline-code">dotenv</code> (el módulo <code class="inline-code">crypto</code> viene integrado en Node.js).</li>
+              </ol>
+              <div class="code-shell">
+                <div class="code-bar">
+                  <span class="code-filename">bash — Inicialización e instalación de paquetes</span>
+                  <button type="button" class="copy-btn" onclick="copyTextById('code-stage-2', this)">
+                    <i data-lucide="copy" aria-hidden="true"></i>
+                    <span>Copiar</span>
+                  </button>
+                </div>
+                <pre class="code-pre"><code id="code-stage-2">mkdir -p /opt/whatsapp-rrhh-api &amp;&amp; cd /opt/whatsapp-rrhh-api
+node -v
+npm init -y
+npm install express mssql axios dotenv</code></pre>
+              </div>
+            </article>
+
+            <!-- ETAPA 3 -->
+            <article class="stage-card" id="stage-card-s3">
+              <div class="stage-header">
+                <div class="stage-title-group">
+                  <span class="stage-num">ETAPA 03</span>
+                  <h3 class="subhead">Configuración de Variables de Entorno (.env) y Proxy NGINX</h3>
+                </div>
+                <button type="button" class="stage-toggle" id="btn-stage-s3" aria-pressed="false" onclick="toggleStageButton('s3')">
+                  <i data-lucide="check-square" aria-hidden="true"></i>
+                  <span>Marcar etapa lista</span>
+                </button>
+              </div>
+              <ol class="step-bullets">
+                <li>Genere el archivo <code class="inline-code">.env</code> en la raíz del proyecto con las credenciales de SQL Server y Meta, restringiendo permisos de lectura (<code class="inline-code">chmod 600 .env</code>).</li>
+                <li>En <code class="inline-code">server.js</code>, capture el buffer sin parsear mediante la opción <code class="inline-code">verify</code> de <code class="inline-code">express.json()</code> para validar la firma <code class="inline-code">x-hub-signature-256</code>.</li>
+                <li>Configure el virtual host HTTPS en NGINX para reenviar <code class="inline-code">/api/webhook/whatsapp</code> al puerto interno <code class="inline-code">3000</code>.</li>
+              </ol>
+              <div class="code-shell">
+                <div class="code-bar">
+                  <span class="code-filename">/etc/nginx/sites-available/whatsapp-rrhh.conf</span>
+                  <button type="button" class="copy-btn" onclick="copyTextById('code-stage-3', this)">
+                    <i data-lucide="copy" aria-hidden="true"></i>
+                    <span>Copiar</span>
+                  </button>
+                </div>
+                <pre class="code-pre"><code id="code-stage-3">server {
+    listen 443 ssl http2;
+    server_name api.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/api.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api.example.com/privkey.pem;
+
+    location /api/webhook/whatsapp {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}</code></pre>
+              </div>
+            </article>
+
+            <!-- ETAPA 4 -->
+            <article class="stage-card" id="stage-card-s4">
+              <div class="stage-header">
+                <div class="stage-title-group">
+                  <span class="stage-num">ETAPA 04</span>
+                  <h3 class="subhead">Ejecución y Persistencia del Proceso con PM2</h3>
+                </div>
+                <button type="button" class="stage-toggle" id="btn-stage-s4" aria-pressed="false" onclick="toggleStageButton('s4')">
+                  <i data-lucide="check-square" aria-hidden="true"></i>
+                  <span>Marcar etapa lista</span>
+                </button>
+              </div>
+              <ol class="step-bullets">
+                <li>Instale <code class="inline-code">pm2</code> globalmente y levante el servidor Express bajo el identificador <code class="inline-code">whatsapp-rrhh-api</code>.</li>
+                <li>Registre el script de arranque del sistema operativo y guarde la lista de procesos para garantizar recuperación automática tras reinicios del servidor.</li>
+              </ol>
+              <div class="code-shell">
+                <div class="code-bar">
+                  <span class="code-filename">bash — Despliegue PM2 y arranque automático</span>
+                  <button type="button" class="copy-btn" onclick="copyTextById('code-stage-4', this)">
+                    <i data-lucide="copy" aria-hidden="true"></i>
+                    <span>Copiar</span>
+                  </button>
+                </div>
+                <pre class="code-pre"><code id="code-stage-4">npm install -g pm2
+pm2 start server.js --name whatsapp-rrhh-api
+pm2 startup
+pm2 save
+pm2 status</code></pre>
+              </div>
+            </article>
+
+            <!-- ETAPA 5 -->
+            <article class="stage-card" id="stage-card-s5">
+              <div class="stage-header">
+                <div class="stage-title-group">
+                  <span class="stage-num">ETAPA 05</span>
+                  <h3 class="subhead">Handshake y Suscripción al Webhook en Meta for Developers</h3>
+                </div>
+                <button type="button" class="stage-toggle" id="btn-stage-s5" aria-pressed="false" onclick="toggleStageButton('s5')">
+                  <i data-lucide="check-square" aria-hidden="true"></i>
+                  <span>Marcar etapa lista</span>
+                </button>
+              </div>
+              <ol class="step-bullets">
+                <li>Ingrese al panel de su App en <code class="inline-code">developers.facebook.com</code> → <strong>WhatsApp → Configuración → Webhook</strong>.</li>
+                <li>En <strong>URL de devolución de llamada</strong>, ingrese <code class="inline-code">https://api.example.com/api/webhook/whatsapp</code> y en <strong>Token de verificación</strong> pegue el valor exacto de <code class="inline-code">META_WEBHOOK_VERIFY_TOKEN</code> definido en su <code class="inline-code">.env</code>.</li>
+                <li>Presione <strong>Verificar y guardar</strong>: Meta enviará una petición <code class="inline-code">GET</code> con <code class="inline-code">hub.challenge</code> y el backend responderá <code class="inline-code">200 OK</code> devolviendo el desafío.</li>
+                <li>En la tabla de campos del Webhook, haga clic en <strong>Administrar</strong> y active la suscripción al campo <code class="inline-code">messages</code>.</li>
+              </ol>
+            </article>
+          </div>
+        </section>
+
+        <!-- SECTION 4: OPERATIONAL FLOW & COST MODEL -->
+        <section id="sec-flujo" class="doc-section">
+          <div class="section-head">
+            <span class="mono-label">Sección 04 · Flujo Operativo y Economía del Canal</span>
+            <h2 class="section-title">Cada citación Utility (~$24 CLP) abre una ventana de 24 horas donde <strong>toda respuesta Quick Reply y acuse cuestan $0</strong></h2>
+          </div>
+
+          <p class="prose">
+            Cuando un postulante pulsa un botón de respuesta rápida en WhatsApp, Meta no envía texto plano (<code class="inline-code">type: "text"</code>), sino un objeto estructurado <code class="inline-code">type: "button"</code> con <code class="inline-code">button.payload</code> y <code class="inline-code">button.text</code>. Explore paso a paso la secuencia completa entre SQL Server, Node.js y Meta.
+          </p>
+
+          <!-- INTERACTIVE MESSAGE FLOW STEPPER -->
+          <div class="layer">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md);">
+              <div>
+                <span class="mono-label">Simulador del Flujo Saliente y Entrante</span>
+                <h3 class="subhead">Trazabilidad en tiempo real (Outbound + Inbound 24h)</h3>
+              </div>
+              <div class="action-bar">
+                <button type="button" id="flow-act-confirmar" class="btn btn--compact btn--primary" onclick="setFlowAction('confirmar')">Simular: Confirmar asistencia</button>
+                <button type="button" id="flow-act-reagendar" class="btn btn--compact btn--secondary" onclick="setFlowAction('reagendar')">Simular: Reagendar horario</button>
+              </div>
+            </div>
+
+            <div class="flow-grid">
+              <div class="flow-steps-rail" role="list" aria-label="Pasos del flujo de mensajería">
+                <button type="button" class="flow-step-btn is-active" onclick="selectFlowStep(0)">
+                  <span class="flow-step-idx">01</span>
+                  <span class="flow-step-name">RR.HH. agenda citación → SP SQL Server</span>
+                  <span class="tag tag--neutral">BD</span>
+                </button>
+                <button type="button" class="flow-step-btn" onclick="selectFlowStep(1)">
+                  <span class="flow-step-idx">02</span>
+                  <span class="flow-step-name">Node.js dispara plantilla Utility a Meta</span>
+                  <span class="tag">~$24 CLP</span>
+                </button>
+                <button type="button" class="flow-step-btn" onclick="selectFlowStep(2)">
+                  <span class="flow-step-idx">03</span>
+                  <span class="flow-step-name">Postulante presiona botón Quick Reply</span>
+                  <span class="tag tag--positive">$0 CLP</span>
+                </button>
+                <button type="button" class="flow-step-btn" onclick="selectFlowStep(3)">
+                  <span class="flow-step-idx">04</span>
+                  <span class="flow-step-name">Express valida HMAC-SHA256 y responde 200</span>
+                  <span class="tag tag--positive">200 OK</span>
+                </button>
+                <button type="button" class="flow-step-btn" onclick="selectFlowStep(4)">
+                  <span class="flow-step-idx">05</span>
+                  <span class="flow-step-name">SP actualiza estado en SQL Server</span>
+                  <span class="tag tag--neutral">T-SQL</span>
+                </button>
+                <button type="button" class="flow-step-btn" onclick="selectFlowStep(5)">
+                  <span class="flow-step-idx">06</span>
+                  <span class="flow-step-name">Sistema envía acuse en ventana 24h</span>
+                  <span class="tag tag--positive">$0 CLP</span>
+                </button>
+              </div>
+
+              <div class="flow-inspector">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+                  <span class="mono-label" id="flow-step-label">PASO 01 · OUTBOUND INICIAL</span>
+                  <span class="tag" id="flow-cost-badge">Tarifa: Base de datos local</span>
+                </div>
+                <h4 class="subhead" id="flow-step-title"></h4>
+                <p class="prose-muted" id="flow-step-desc"></p>
+
+                <div class="sql-row-preview" aria-label="Estado de la fila en dbo.interviews">
+                  <div class="sql-field">
+                    <span class="mono-label">Postulante</span>
+                    <span class="sql-field-val">Pablo (56912345678)</span>
+                  </div>
+                  <div class="sql-field">
+                    <span class="mono-label">status</span>
+                    <span class="sql-field-val" id="flow-sql-status">PENDIENTE</span>
+                  </div>
+                  <div class="sql-field">
+                    <span class="mono-label">last_whatsapp_msg_id</span>
+                    <span class="sql-field-val" id="flow-sql-msgid">NULL</span>
+                  </div>
+                  <div class="sql-field">
+                    <span class="mono-label">Ventana 24h</span>
+                    <span class="sql-field-val" id="flow-window-state">Por iniciar</span>
+                  </div>
+                </div>
+
+                <div class="code-shell">
+                  <div class="code-bar">
+                    <span class="code-filename" id="flow-payload-title">Payload / Comando</span>
+                  </div>
+                  <pre class="code-pre"><code id="flow-payload-code"></code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE COST MODEL & COMPARISON -->
+          <div class="calc-grid">
+            <div class="layer">
+              <span class="mono-label">Modelo Tarifario Chile (+56)</span>
+              <h3 class="subhead">Simulador de Costo Mensual</h3>
+              <p class="prose-muted">
+                Basado en tarifa Meta Utility de <strong>$0.025 USD</strong> (tipo de cambio referencial <strong>$970 CLP/USD</strong>) y tasa estimada de 70% de respuesta dentro de la ventana de 24 horas a costo <strong>$0</strong>.
+              </p>
+
+              <div class="controls-row">
+                <div class="input-group">
+                  <label for="slider-applicants" class="field-label">Postulantes contactados al mes</label>
+                  <input type="range" id="slider-applicants" class="range-input" min="100" max="6000" step="100" value="1000" oninput="onApplicantsSlider(this.value)">
+                </div>
+                <div class="input-group">
+                  <label for="input-applicants" class="field-label">Volumen</label>
+                  <input type="number" id="input-applicants" class="number-input" min="100" max="50000" step="100" value="1000" oninput="onApplicantsNumber(this.value)">
+                </div>
+              </div>
+
+              <div class="action-bar">
+                <button type="button" class="btn btn--compact btn--secondary" onclick="setApplicantsPreset(1000)">1.000 / mes</button>
+                <button type="button" class="btn btn--compact btn--secondary" onclick="setApplicantsPreset(3000)">3.000 / mes</button>
+                <button type="button" class="btn btn--compact btn--secondary" onclick="setApplicantsPreset(5000)">5.000 / mes</button>
+              </div>
+
+              <div class="layer-nested" style="display:grid; gap:var(--space-sm);">
+                <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                  <span class="mono-label">Costo Meta Directo (Nuestra Propuesta)</span>
+                  <span class="kpi-value" style="font-size:1.35rem; color:var(--primary);" id="calc-meta-clp">$24.250 CLP</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.875rem; color:var(--on-surface-variant);">
+                  <span>Equivalente USD neto</span>
+                  <span id="calc-meta-usd">$25.00 USD / mes</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.875rem; color:var(--on-surface-variant);">
+                  <span>Respuestas Quick Reply + acuses (70%)</span>
+                  <span>$0 CLP (ventana 24h)</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.875rem; color:var(--tertiary); font-weight:600;">
+                  <span>Ahorro mensual vs. Chattigo base ($195 USD)</span>
+                  <span id="calc-savings-clp">~$189.150 CLP / mes</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="layer">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-md);">
+                <div>
+                  <h3 class="subhead">Comparativa Mensual Estimada (USD / mes)</h3>
+                  <span class="mono-label">Meta Directo vs. CPaaS (Twilio) vs. SaaS (Sirena, Chattigo)</span>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="cost-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th>Criterio Técnico y Financiero</th>
+                  <th>SaaS Omnicanal (Chattigo / Sirena)</th>
+                  <th>CPaaS API (Twilio / Bird)</th>
+                  <th>Meta Cloud API Directo (Esta Guía)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Costo Fijo Mensual</strong></td>
+                  <td>$99 a $449 USD/mes (~$96k–$435k CLP)</td>
+                  <td class="num-col">$0 USD</td>
+                  <td class="num-col"><strong>$0 USD ($0 CLP)</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Costo por Envío Utility</strong></td>
+                  <td>Tarifa Meta + 10% a 30% recargo</td>
+                  <td>Tarifa Meta + $0.005 USD/mensaje (~$5 CLP)</td>
+                  <td><strong>Tarifa neta Meta ($0.025 USD / ~$24 CLP)</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Licencias por Reclutador / PC</strong></td>
+                  <td>Sí (2–5 agentes base + $15–$60 USD extra)</td>
+                  <td>No ($0 por usuario)</td>
+                  <td><strong>No (usuarios ilimitados en sistema propio)</strong></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong>Integración Microsoft SQL Server</strong></td>
+                  <td>Limitada (webhooks / CSV externos)</td>
+                  <td>Vía API interna con intermediario</td>
+                  <td><strong>100% nativa (Stored Procedures T-SQL)</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECTION 5: QUICK VALIDATION -->
+        <section id="sec-validacion" class="doc-section">
+          <div class="section-head">
+            <span class="mono-label">Sección 05 · Comandos de Validación Rápida</span>
+            <h2 class="section-title">Batería de pruebas para certificar <strong>conectividad, seguridad HMAC y persistencia en SQL Server</strong></h2>
+          </div>
+
+          <p class="prose">
+            Antes de habilitar el tráfico productivo de citaciones desde RR.HH., ejecute las cuatro pruebas de validación y utilice el simulador de diagnóstico para verificar las respuestas esperadas del endpoint.
+          </p>
+
+          <!-- INTERACTIVE DIAGNOSTIC TESTER -->
+          <div class="layer">
+            <span class="mono-label">Simulador de Diagnóstico del Endpoint Webhook</span>
+            <div class="diag-controls">
+              <div class="select-wrap">
+                <label for="diag-select" class="field-label">Escenario de Prueba</label>
+                <select id="diag-select" class="carbon-select" onchange="selectDiagnosticCase(this.value)">
+                  <option value="get_ok">1. Handshake GET válido (hub.verify_token coincide)</option>
+                  <option value="get_fail">2. Handshake GET rechazado (token inválido)</option>
+                  <option value="post_confirm">3. Webhook POST Quick Reply: "Confirmar asistencia"</option>
+                  <option value="post_reschedule">4. Webhook POST Quick Reply: "Reagendar horario"</option>
+                  <option value="hmac_fail">5. Firma x-hub-signature-256 inválida en producción</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flow-grid">
+              <div class="code-shell">
+                <div class="code-bar">
+                  <span class="code-filename" id="diag-req-title">Petición entrante</span>
+                </div>
+                <pre class="code-pre"><code id="diag-req-code"></code></pre>
+              </div>
+              <div class="code-shell">
+                <div class="code-bar">
+                  <span class="code-filename" id="diag-res-title">Respuesta HTTP y traza en servidor</span>
+                </div>
+                <pre class="code-pre"><code id="diag-res-code"></code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- VALIDATION COMMANDS & CHECKLIST -->
+          <div class="check-list">
+            <div class="check-item" id="row-v1">
+              <input type="checkbox" class="check-box" id="chk-v1" onchange="toggleChecklist('validations', 'v1', this.checked)">
+              <label for="chk-v1" class="check-label">
+                <span class="check-title">Prueba 1: Verificación de Handshake HTTPS (GET)</span>
+                <span class="check-desc">Confirma que NGINX enruta correctamente y Express devuelve el valor de <code class="inline-code">hub.challenge</code> con estado <code class="inline-code">200 OK</code>.</span>
+              </label>
+              <span class="tag tag--neutral">GET 200</span>
+            </div>
+
+            <div class="check-item" id="row-v2">
+              <input type="checkbox" class="check-box" id="chk-v2" onchange="toggleChecklist('validations', 'v2', this.checked)">
+              <label for="chk-v2" class="check-label">
+                <span class="check-title">Prueba 2: Simulación local de botón Quick Reply (POST)</span>
+                <span class="check-desc">Envía un payload <code class="inline-code">type: "button"</code> al endpoint local y verifica respuesta HTTP <code class="inline-code">200</code> inmediata sin timeout.</span>
+              </label>
+              <span class="tag tag--neutral">POST Button</span>
+            </div>
+
+            <div class="check-item" id="row-v3">
+              <input type="checkbox" class="check-box" id="chk-v3" onchange="toggleChecklist('validations', 'v3', this.checked)">
+              <label for="chk-v3" class="check-label">
+                <span class="check-title">Prueba 3: Auditoría de actualización en Microsoft SQL Server</span>
+                <span class="check-desc">Verifica que el campo <code class="inline-code">status</code> cambió a <code class="inline-code">CONFIRMADA</code> y <code class="inline-code">updated_at</code> refleja la marca de tiempo actual.</span>
+              </label>
+              <span class="tag tag--neutral">T-SQL Check</span>
+            </div>
+
+            <div class="check-item" id="row-v4">
+              <input type="checkbox" class="check-box" id="chk-v4" onchange="toggleChecklist('validations', 'v4', this.checked)">
+              <label for="chk-v4" class="check-label">
+                <span class="check-title">Prueba 4: Salud de PM2, Logs y Sintaxis NGINX</span>
+                <span class="check-desc">Comprueba estado <code class="inline-code">online</code> en PM2 sin reinicios erráticos y configuración válida en NGINX.</span>
+              </label>
+              <span class="tag tag--neutral">PM2 &amp; NGINX</span>
+            </div>
+          </div>
+
+          <div class="code-shell">
+            <div class="code-bar">
+              <span class="code-filename">Batería completa de comandos de validación rápida (Terminal + SSMS)</span>
+              <button type="button" class="copy-btn" onclick="copyTextById('code-validation-all', this)">
+                <i data-lucide="copy" aria-hidden="true"></i>
+                <span>Copiar comandos</span>
+              </button>
+            </div>
+            <pre class="code-pre"><code id="code-validation-all"># 1. Validar Handshake GET (reemplazar TU_VERIFY_TOKEN)
+curl -i "https://api.example.com/api/webhook/whatsapp?hub.mode=subscribe&amp;hub.verify_token=TU_VERIFY_TOKEN&amp;hub.challenge=CHALLENGE_OK"
+
+# 2. Simulación local de clic en botón Quick Reply (puerto interno 3000)
+curl -i -X POST localhost:3000/api/webhook/whatsapp \
+  -H "Content-Type: application/json" \
+  -d '{
+    "object": "whatsapp_business_account",
+    "entry": [{
+      "id": "123456789",
+      "changes": [{
+        "value": {
+          "messaging_product": "whatsapp",
+          "metadata": { "display_phone_number": "56900000000", "phone_number_id": "10001" },
+          "messages": [{
+            "from": "56912345678",
+            "id": "wamid.test12345",
+            "timestamp": "1731267300",
+            "type": "button",
+            "button": {
+              "payload": "CONFIRMAR_ASISTENCIA",
+              "text": "Confirmar asistencia"
+            }
+          }]
+        },
+        "field": "messages"
+      }]
+    }]
+  }'
+
+# 3. Verificación en SQL Server (ejecutar en SSMS)
+# SELECT c.full_name, c.phone, i.job_position, i.status, i.last_whatsapp_msg_id, i.updated_at
+# FROM dbo.interviews i
+# INNER JOIN dbo.candidates c ON c.id = i.candidate_id
+# WHERE c.phone = '56912345678';
+
+# 4. Inspección operativa del servidor
+pm2 status
+pm2 logs whatsapp-rrhh-api --lines 50
+sudo nginx -t &amp;&amp; sudo systemctl status nginx</code></pre>
+          </div>
+        </section>
+
+        <footer class="doc-footer">
+          <span class="mono-label">Fuentes Técnicas de Referencia</span>
+          <p class="prose-muted">
+            Documento consolidado a partir de la especificación interna del proyecto: diagrama de arquitectura (<code class="inline-code">diagramaconexionwhatsapprrhh.pdf</code>), Stored Procedures T-SQL (<code class="inline-code">SP de las tablas creadas.docx</code>), análisis de payload webhook y wrapper Node.js (<code class="inline-code">Análisis del Payload de Meta tablas SQL.docx</code>, <code class="inline-code">Una API Wrapper Interna.docx</code>), plantillas Meta Utility (<code class="inline-code">Plantillas para META.docx</code>, <code class="inline-code">Payload JSON para Registrar en Meta Graph API.txt</code>) y evaluación tarifaria Chile +56 (<code class="inline-code">Modelo de cobro de wasap.docx</code>, <code class="inline-code">empresas que cobrab servicio.docx</code>, <code class="inline-code">empresas y comparacion.docx</code>). Portales oficiales: <code class="inline-code">developers.facebook.com</code> y <code class="inline-code">business.facebook.com</code>.
+          </p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const ARTIFACTS = {
+      sql: {
+        filename: `schema_and_sps.sql — Tablas y 4 Stored Procedures (SQL Server 2017+)`,
+        code: `-- 1. Tabla de postulantes
+IF OBJECT_ID('dbo.candidates', 'U') IS NULL
+BEGIN
+  CREATE TABLE dbo.candidates (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    full_name VARCHAR(120) NOT NULL,
+    phone VARCHAR(20) NOT NULL UNIQUE, -- Formato E.164 (ej. 56912345678)
+    email VARCHAR(100) NULL,
+    created_at DATETIME2 DEFAULT SYSDATETIME()
+  );
+END
+GO
+
+-- 2. Tabla de citaciones a entrevista (CHECK reemplaza ENUM)
+IF OBJECT_ID('dbo.interviews', 'U') IS NULL
+BEGIN
+  CREATE TABLE dbo.interviews (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    candidate_id INT NOT NULL,
+    job_position VARCHAR(100) NOT NULL,
+    scheduled_at DATETIME2 NOT NULL,
+    location_or_link VARCHAR(MAX) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
+    last_whatsapp_msg_id VARCHAR(100) NULL,
+    updated_at DATETIME2 DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_interviews_candidates FOREIGN KEY (candidate_id)
+      REFERENCES dbo.candidates(id) ON DELETE CASCADE,
+    CONSTRAINT CHK_interview_status CHECK (status IN ('PENDIENTE', 'CONFIRMADA', 'REAGENDAR', 'CANCELADA'))
+  );
+END
+GO
+
+-- SP 1: Upsert de candidato
+CREATE OR ALTER PROCEDURE dbo.sp_upsert_candidate
+  @p_full_name VARCHAR(120),
+  @p_phone VARCHAR(20),
+  @p_email VARCHAR(100) = NULL,
+  @p_candidate_id INT OUTPUT
+AS
+BEGIN
+  SET NOCOUNT ON;
+  MERGE dbo.candidates AS target
+  USING (SELECT @p_phone AS phone) AS source
+  ON (target.phone = source.phone)
+  WHEN MATCHED THEN
+    UPDATE SET full_name = @p_full_name, email = COALESCE(@p_email, target.email)
+  WHEN NOT MATCHED THEN
+    INSERT (full_name, phone, email) VALUES (@p_full_name, @p_phone, @p_email);
+  SELECT @p_candidate_id = id FROM dbo.candidates WHERE phone = @p_phone;
+END
+GO
+
+-- SP 2: Crear convocatoria en estado PENDIENTE
+CREATE OR ALTER PROCEDURE dbo.sp_create_interview
+  @p_candidate_id INT,
+  @p_job_position VARCHAR(100),
+  @p_scheduled_at DATETIME2,
+  @p_location_or_link VARCHAR(MAX),
+  @p_whatsapp_msg_id VARCHAR(100) = NULL,
+  @p_interview_id INT OUTPUT
+AS
+BEGIN
+  SET NOCOUNT ON;
+  IF NOT EXISTS (SELECT 1 FROM dbo.candidates WHERE id = @p_candidate_id)
+  BEGIN
+    RAISERROR('El postulante con ID %d no existe.', 16, 1, @p_candidate_id);
+    RETURN;
+  END
+  INSERT INTO dbo.interviews (candidate_id, job_position, scheduled_at, location_or_link, status, last_whatsapp_msg_id, updated_at)
+  VALUES (@p_candidate_id, @p_job_position, @p_scheduled_at, @p_location_or_link, 'PENDIENTE', @p_whatsapp_msg_id, SYSDATETIME());
+  SET @p_interview_id = SCOPE_IDENTITY();
+END
+GO
+
+-- SP 3: Procesar respuesta Quick Reply desde Webhook
+CREATE OR ALTER PROCEDURE dbo.sp_process_whatsapp_response
+  @p_phone VARCHAR(20),
+  @p_new_status VARCHAR(20),
+  @p_msg_id VARCHAR(100) = NULL,
+  @p_interview_id INT OUTPUT,
+  @p_candidate_name VARCHAR(120) OUTPUT,
+  @p_job_position VARCHAR(100) OUTPUT
+AS
+BEGIN
+  SET NOCOUNT ON;
+  IF @p_new_status NOT IN ('CONFIRMADA', 'REAGENDAR', 'CANCELADA', 'PENDIENTE')
+  BEGIN
+    RAISERROR('Estado de entrevista no permitido.', 16, 1);
+    RETURN;
+  END
+  SELECT TOP 1
+    @p_interview_id = i.id,
+    @p_candidate_name = c.full_name,
+    @p_job_position = i.job_position
+  FROM dbo.interviews i
+  INNER JOIN dbo.candidates c ON c.id = i.candidate_id
+  WHERE c.phone = @p_phone
+  ORDER BY i.scheduled_at DESC;
+  IF @p_interview_id IS NULL
+  BEGIN
+    RAISERROR('No se encontró entrevista activa para: %s', 16, 1, @p_phone);
+    RETURN;
+  END
+  UPDATE dbo.interviews
+  SET status = @p_new_status,
+      last_whatsapp_msg_id = COALESCE(@p_msg_id, last_whatsapp_msg_id),
+      updated_at = SYSDATETIME()
+  WHERE id = @p_interview_id;
+END
+GO
+
+-- SP 4: Listado paginado para Panel Web RR.HH.
+CREATE OR ALTER PROCEDURE dbo.sp_get_interviews_dashboard
+  @p_status_filter VARCHAR(20) = NULL,
+  @p_limit INT = 50,
+  @p_offset INT = 0
+AS
+BEGIN
+  SET NOCOUNT ON;
+  SELECT i.id AS interview_id, c.id AS candidate_id, c.full_name AS candidate_name,
+         c.phone, c.email, i.job_position, i.scheduled_at, i.location_or_link, i.status, i.updated_at
+  FROM dbo.interviews i
+  INNER JOIN dbo.candidates c ON c.id = i.candidate_id
+  WHERE (@p_status_filter IS NULL OR i.status = @p_status_filter)
+  ORDER BY i.scheduled_at DESC
+  OFFSET @p_offset ROWS FETCH NEXT @p_limit ROWS ONLY;
+END
+GO`
+      },
+      env: {
+        filename: `.env — Variables de entorno (permisos chmod 600)`,
+        code: `# Entorno de Servidor Express
+PORT=3000
+NODE_ENV=production
+
+# Microsoft SQL Server (Puerto 1433)
+DB_SERVER=10.0.10.25
+DB_PORT=1433
+DB_NAME=recruitment_db
+DB_USER=svc_whatsapp_rrhh
+DB_PASSWORD=REEMPLAZAR_PASSWORD_SEGURO
+
+# Meta Business Platform / WhatsApp Cloud API v19.0
+META_PHONE_NUMBER_ID=100012345678901
+META_WHATSAPP_TOKEN=EAAG_TOKEN_PERMANENTE_DEL_SISTEMA
+META_APP_SECRET=SECRETO_DE_APLICACION_PARA_HMAC_SHA256
+META_WEBHOOK_VERIFY_TOKEN=TOKEN_VERIFICACION_CORPORATIVO_2026`
+      },
+      webhook: {
+        filename: `webhook.routes.js — Handshake GET, firma HMAC-SHA256 y POST 200 inmediato`,
+        code: `const express = require('express');
+const router = express.Router();
+const crypto = require('crypto');
+const { processButtonEvent } = require('./mssql.service');
+
+// Middleware para capturar rawBody en server.js:
+// app.use(express.json({ verify: (req, res, buf) => { req.rawBody = buf; } }));
+
+function verifyMetaSignature(req) {
+  const signature = req.headers['x-hub-signature-256'];
+  if (!signature && process.env.NODE_ENV === 'production') {
+    throw new Error('Firma x-hub-signature-256 ausente.');
+  }
+  if (signature && req.rawBody) {
+    const signatureHash = signature.split('=')[1];
+    const expectedHash = crypto
+      .createHmac('sha256', process.env.META_APP_SECRET)
+      .update(req.rawBody)
+      .digest('hex');
+    if (signatureHash !== expectedHash) {
+      throw new Error('Firma HMAC-SHA256 inválida.');
+    }
+  }
+}
+
+// 1. Handshake inicial con Meta
+router.get('/whatsapp', (req, res) => {
+  const mode = req.query['hub.mode'];
+  const token = req.query['hub.verify_token'];
+  const challenge = req.query['hub.challenge'];
+  if (mode === 'subscribe' && token === process.env.META_WEBHOOK_VERIFY_TOKEN) {
+    return res.status(200).send(challenge);
+  }
+  return res.sendStatus(403);
+});
+
+// 2. Recepción de eventos en tiempo real
+router.post('/whatsapp', async (req, res) => {
+  try {
+    verifyMetaSignature(req);
+  } catch (err) {
+    return res.sendStatus(401);
+  }
+
+  // CRÍTICO: Responder 200 OK inmediatamente para evitar reintentos de Meta
+  res.sendStatus(200);
+
+  try {
+    const body = req.body;
+    if (body.object !== 'whatsapp_business_account') return;
+    for (const entry of body.entry || []) {
+      for (const change of entry.changes || []) {
+        const msg = change.value && change.value.messages && change.value.messages[0];
+        if (msg && msg.type === 'button') {
+          await processButtonEvent(msg.from, msg.button.text, msg.id);
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Error procesando webhook:', error.message);
+  }
+});
+
+module.exports = router;`
+      },
+      service: {
+        filename: `mssql.service.js — Conector SQL Server + Wrapper WhatsAppMetaAdapter`,
+        code: `const sql = require('mssql');
+const axios = require('axios');
+
+const sqlConfig = {
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  server: process.env.DB_SERVER || 'localhost',
+  port: Number(process.env.DB_PORT || 1433),
+  database: process.env.DB_NAME || 'recruitment_db',
+  options: {
+    encrypt: true,
+    trustServerCertificate: process.env.NODE_ENV !== 'production'
+  }
+};
+
+function normalizeChilePhone(phone) {
+  let clean = String(phone).replace(/\\D/g, '');
+  if (clean.length === 9 && clean.startsWith('9')) clean = '56' + clean;
+  return clean;
+}
+
+async function sendFreeReply24h(to, text) {
+  const endpoint = 'https://' + 'graph.facebook.com/v19.0/' + process.env.META_PHONE_NUMBER_ID + '/messages';
+  await axios.post(endpoint, {
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to: normalizeChilePhone(to),
+    type: 'text',
+    text: { preview_url: false, body: text }
+  }, {
+    headers: {
+      Authorization: 'Bearer ' + process.env.META_WHATSAPP_TOKEN,
+      'Content-Type': 'application/json'
+    }
+  });
+}
+
+async function processButtonEvent(phone, buttonText, msgId) {
+  const action = buttonText.trim().toLowerCase();
+  let newStatus = null;
+  if (action.includes('confirmar') || action.includes('asistir')) newStatus = 'CONFIRMADA';
+  else if (action.includes('reagendar') || action.includes('inconveniente')) newStatus = 'REAGENDAR';
+  if (!newStatus) return;
+
+  const pool = await sql.connect(sqlConfig);
+  const result = await pool.request()
+    .input('p_phone', sql.VarChar(20), normalizeChilePhone(phone))
+    .input('p_new_status', sql.VarChar(20), newStatus)
+    .input('p_msg_id', sql.VarChar(100), msgId)
+    .output('p_interview_id', sql.Int)
+    .output('p_candidate_name', sql.VarChar(120))
+    .output('p_job_position', sql.VarChar(100))
+    .execute('dbo.sp_process_whatsapp_response');
+
+  const out = result.output;
+  const reply = newStatus === 'CONFIRMADA'
+    ? '¡Excelente, ' + out.p_candidate_name + '! Hemos confirmado tu asistencia para el cargo de ' + out.p_job_position + '.'
+    : 'Entendido, ' + out.p_candidate_name + '. Notificamos a Selección para coordinar una nueva fecha.';
+
+  await sendFreeReply24h(phone, reply);
+}
+
+module.exports = { processButtonEvent, normalizeChilePhone };`
+      },
+      template: {
+        filename: `plantilla_meta.json — Registro de plantilla UTILITY en Graph API v19.0`,
+        code: `{
+  "name": "citacion_entrevista_laboral",
+  "category": "UTILITY",
+  "language": "es",
+  "components": [
+    {
+      "type": "HEADER",
+      "format": "TEXT",
+      "text": "Convocatoria a Entrevista Laboral"
+    },
+    {
+      "type": "BODY",
+      "text": "Hola {{1}}, nos comunicamos del equipo de Selección respecto a tu postulación para el cargo de {{2}}.\\n\\nQueremos coordinar tu entrevista para el día {{3}} a las {{4}} hrs, en la siguiente modalidad/dirección: {{5}}.\\n\\nPor favor, confírmanos si tienes disponibilidad mediante los botones a continuación.",
+      "example": {
+        "body_text": [
+          ["Pablo", "Desarrollador Full Stack", "14 de Noviembre", "10:30", "Av. Providencia 1234, Of. 502"]
+        ]
+      }
+    },
+    {
+      "type": "FOOTER",
+      "text": "Sistema de Selección y Reclutamiento"
+    },
+    {
+      "type": "BUTTONS",
+      "buttons": [
+        { "type": "QUICK_REPLY", "text": "Confirmar asistencia" },
+        { "type": "QUICK_REPLY", "text": "Reagendar horario" }
+      ]
+    }
+  ]
+}`
+      }
+    };
+
+    const DIAGNOSTICS = {
+      get_ok: {
+        reqTitle: `GET /api/webhook/whatsapp (Handshake Meta)`,
+        reqCode: `GET /api/webhook/whatsapp?hub.mode=subscribe&hub.verify_token=TOKEN_VERIFICACION_CORPORATIVO_2026&hub.challenge=1158201444 HTTP/1.1
+Host: api.example.com`,
+        resTitle: `HTTP/1.1 200 OK — Verificación exitosa`,
+        resCode: `HTTP/1.1 200 OK
+Content-Type: text/plain; charset=utf-8
+
+1158201444`
+      },
+      get_fail: {
+        reqTitle: `GET /api/webhook/whatsapp (Token erróneo)`,
+        reqCode: `GET /api/webhook/whatsapp?hub.mode=subscribe&hub.verify_token=TOKEN_INCORRECTO&hub.challenge=1158201444 HTTP/1.1
+Host: api.example.com`,
+        resTitle: `HTTP/1.1 403 Forbidden — Handshake rechazado`,
+        resCode: `HTTP/1.1 403 Forbidden
+
+Forbidden`
+      },
+      post_confirm: {
+        reqTitle: `POST /api/webhook/whatsapp (Botón Quick Reply)`,
+        reqCode: `{
+  "object": "whatsapp_business_account",
+  "entry": [{
+    "changes": [{
+      "field": "messages",
+      "value": {
+        "messages": [{
+          "from": "56912345678",
+          "id": "wamid.HBgL56912345678_CONFIRM",
+          "type": "button",
+          "button": { "payload": "CONFIRMAR_ASISTENCIA", "text": "Confirmar asistencia" }
+        }]
+      }
+    }]
+  }]
+}`,
+        resTitle: `HTTP 200 inmediato + SP CONFIRMADA + Acuse $0`,
+        resCode: `HTTP/1.1 200 OK  (< 15 ms)
+
+[Server Log] Firma HMAC-SHA256 válida.
+[SQL Server] EXEC dbo.sp_process_whatsapp_response -> p_interview_id=14, status='CONFIRMADA'
+[Meta Outbound] Acuse enviado en ventana 24h (Costo: $0 CLP):
+"¡Excelente, Pablo Olivares! Hemos confirmado tu asistencia para el cargo de Desarrollador Full Stack."`
+      },
+      post_reschedule: {
+        reqTitle: `POST /api/webhook/whatsapp (Botón Reagendar)`,
+        reqCode: `{
+  "object": "whatsapp_business_account",
+  "entry": [{
+    "changes": [{
+      "field": "messages",
+      "value": {
+        "messages": [{
+          "from": "56912345678",
+          "id": "wamid.HBgL56912345678_REAGENDAR",
+          "type": "button",
+          "button": { "payload": "REAGENDAR_HORARIO", "text": "Reagendar horario" }
+        }]
+      }
+    }]
+  }]
+}`,
+        resTitle: `HTTP 200 inmediato + SP REAGENDAR + Acuse $0`,
+        resCode: `HTTP/1.1 200 OK  (< 15 ms)
+
+[Server Log] Firma HMAC-SHA256 válida.
+[SQL Server] EXEC dbo.sp_process_whatsapp_response -> p_interview_id=14, status='REAGENDAR'
+[Meta Outbound] Acuse enviado en ventana 24h (Costo: $0 CLP):
+"Entendido, Pablo Olivares. Notificamos a Selección para coordinar una nueva fecha."`
+      },
+      hmac_fail: {
+        reqTitle: `POST /api/webhook/whatsapp (Firma alterada)`,
+        reqCode: `POST /api/webhook/whatsapp HTTP/1.1
+Host: api.example.com
+x-hub-signature-256: sha256=firma_adulterada_000000000000
+
+{"object":"whatsapp_business_account","entry":[]}`,
+        resTitle: `HTTP/1.1 401 Unauthorized — Bloqueo de seguridad`,
+        resCode: `HTTP/1.1 401 Unauthorized
+
+[Security Middleware] Firma HMAC-SHA256 inválida.
+Petición descartada antes de consultar SQL Server.`
+      }
+    };
+
+    const appState = {
+      prereqs: { p1: false, p2: false, p3: false, p4: false, p5: false },
+      stages: { s1: false, s2: false, s3: false, s4: false, s5: false },
+      validations: { v1: false, v2: false, v3: false, v4: false },
+      activeArtifactTab: 'sql',
+      flowStep: 0,
+      flowAction: 'confirmar',
+      monthlyApplicants: 1000,
+      activeTestCase: 'get_ok'
+    };
+
+    let costChartInstance = null;
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          console.error('Error guardando estado:', err.message);
+        }
+      }
+    }
+
+    function setActiveNav(linkEl) {
+      const links = document.querySelectorAll('#side-nav a');
+      links.forEach(function (item) {
+        item.classList.remove('is-active');
+      });
+      if (linkEl) linkEl.classList.add('is-active');
+    }
+
+    function selectArtifactTab(key, btnEl) {
+      const data = ARTIFACTS[key];
+      if (!data) return;
+      appState.activeArtifactTab = key;
+
+      const tabs = document.querySelectorAll('[role="tab"]');
+      tabs.forEach(function (tab) {
+        const active = tab.getAttribute('data-artifact') === key;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      const fnameEl = document.getElementById('artifact-filename');
+      const codeEl = document.getElementById('artifact-code-content');
+      if (fnameEl) fnameEl.textContent = data.filename;
+      if (codeEl) codeEl.textContent = data.code;
+      persistState();
+    }
+
+    function copyTextToClipboard(text, btnEl) {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(text).then(function () {
+        if (!btnEl) return;
+        const label = btnEl.querySelector('span');
+        const oldText = label ? label.textContent : '';
+        btnEl.classList.add('is-copied');
+        if (label) label.textContent = 'Copiado';
+        setTimeout(function () {
+          btnEl.classList.remove('is-copied');
+          if (label) label.textContent = oldText;
+        }, 1600);
+      });
+    }
+
+    function copyCurrentArtifact(btnEl) {
+      const data = ARTIFACTS[appState.activeArtifactTab];
+      if (data) copyTextToClipboard(data.code, btnEl);
+    }
+
+    function copyTextById(elId, btnEl) {
+      const el = document.getElementById(elId);
+      if (el) copyTextToClipboard(el.textContent, btnEl);
+    }
+
+    function toggleChecklist(group, id, checked) {
+      if (!appState[group]) return;
+      appState[group][id] = Boolean(checked);
+      updateProgressUI();
+      persistState();
+    }
+
+    function toggleStageButton(stageId) {
+      appState.stages[stageId] = !appState.stages[stageId];
+      updateProgressUI();
+      persistState();
+    }
+
+    function updateProgressUI() {
+      let prereqDone = 0;
+      Object.keys(appState.prereqs).forEach(function (k) {
+        const done = Boolean(appState.prereqs[k]);
+        if (done) prereqDone += 1;
+        const chk = document.getElementById('chk-' + k);
+        const row = document.getElementById('row-' + k);
+        if (chk) chk.checked = done;
+        if (row) row.classList.toggle('is-done', done);
+      });
+
+      let stageDone = 0;
+      Object.keys(appState.stages).forEach(function (k) {
+        const done = Boolean(appState.stages[k]);
+        if (done) stageDone += 1;
+        const card = document.getElementById('stage-card-' + k);
+        const btn = document.getElementById('btn-stage-' + k);
+        if (card) card.classList.toggle('is-done', done);
+        if (btn) {
+          btn.setAttribute('aria-pressed', done ? 'true' : 'false');
+          const span = btn.querySelector('span');
+          if (span) span.textContent = done ? 'Etapa completada' : 'Marcar etapa lista';
+        }
+      });
+
+      let valDone = 0;
+      Object.keys(appState.validations).forEach(function (k) {
+        const done = Boolean(appState.validations[k]);
+        if (done) valDone += 1;
+        const chk = document.getElementById('chk-' + k);
+        const row = document.getElementById('row-' + k);
+        if (chk) chk.checked = done;
+        if (row) row.classList.toggle('is-done', done);
+      });
+
+      const totalDone = prereqDone + stageDone + valDone;
+      const totalItems = 14;
+
+      const kpiProg = document.getElementById('kpi-progress');
+      const kpiHelper = document.getElementById('kpi-progress-helper');
+      const railP = document.getElementById('rail-prereqs');
+      const railS = document.getElementById('rail-stages');
+      const railV = document.getElementById('rail-validations');
+
+      if (kpiProg) kpiProg.textContent = totalDone + ' / ' + totalItems;
+      if (kpiHelper) {
+        kpiHelper.textContent = totalDone === totalItems
+          ? 'Despliegue certificado y listo para producción'
+          : 'Requisitos, etapas y validaciones';
+      }
+      if (railP) railP.textContent = prereqDone + ' / 5 listos';
+      if (railS) railS.textContent = stageDone + ' / 5 completadas';
+      if (railV) railV.textContent = valDone + ' / 4 aprobadas';
+    }
+
+    function getFlowSteps(action) {
+      const isConfirm = action === 'confirmar';
+      const targetStatus = isConfirm ? 'CONFIRMADA' : 'REAGENDAR';
+      const btnText = isConfirm ? 'Confirmar asistencia' : 'Reagendar horario';
+      const btnPayload = isConfirm ? 'CONFIRMAR_ASISTENCIA' : 'REAGENDAR_HORARIO';
+      const replyText = isConfirm
+        ? '¡Excelente, Pablo! Hemos confirmado tu asistencia a la entrevista para el cargo de Desarrollador Full Stack.'
+        : 'Entendido, Pablo. Hemos notificado al equipo de Selección para coordinar una nueva fecha.';
+
+      return [
+        {
+          label: `PASO 01 · OUTBOUND INICIAL`,
+          cost: `Costo: $0 (BD interna)`,
+          title: `Reclutador agenda entrevista y se registra en SQL Server`,
+          desc: `El backend ejecuta dbo.sp_create_interview insertando la convocatoria en dbo.interviews con estado inicial PENDIENTE.`,
+          status: `PENDIENTE`,
+          msgid: `NULL`,
+          windowState: `Por abrir`,
+          payloadTitle: `T-SQL · dbo.sp_create_interview`,
+          payloadCode: `EXEC dbo.sp_create_interview
+  @p_candidate_id = 42,
+  @p_job_position = 'Desarrollador Full Stack',
+  @p_scheduled_at = '2026-11-18T10:30:00',
+  @p_location_or_link = 'Av. Providencia 1234, Of. 502';`
+        },
+        {
+          label: `PASO 02 · PLANTILLA UTILITY`,
+          cost: `Costo: ~$24 CLP ($0.025 USD)`,
+          title: `Node.js envía plantilla citacion_entrevista_laboral a Meta`,
+          desc: `WhatsAppMetaAdapter normaliza el número (56912345678) y despacha la plantilla aprobada en categoría UTILITY. Esto abre la ventana de 24 horas.`,
+          status: `PENDIENTE`,
+          msgid: `wamid.HBgL56912345678_OUT`,
+          windowState: `Abierta (24h activas)`,
+          payloadTitle: `Outbound · Meta Graph API v19.0`,
+          payloadCode: `{
+  "messaging_product": "whatsapp",
+  "to": "56912345678",
+  "type": "template",
+  "template": {
+    "name": "citacion_entrevista_laboral",
+    "language": { "code": "es" }
+  }
+}`
+        },
+        {
+          label: `PASO 03 · INTERACCIÓN QUICK REPLY`,
+          cost: `Costo: $0 CLP (en ventana 24h)`,
+          title: `Postulante presiona "` + btnText + `" en su teléfono`,
+          desc: `Meta genera un evento entrante de tipo button (no text) con el identificador del botón y el número emisor en formato E.164.`,
+          status: `PENDIENTE`,
+          msgid: `wamid.HBgL56912345678_IN`,
+          windowState: `Activa (respuesta gratuita)`,
+          payloadTitle: `Inbound · Payload JSON de Meta`,
+          payloadCode: `{
+  "from": "56912345678",
+  "id": "wamid.HBgL56912345678_IN",
+  "type": "button",
+  "button": {
+    "payload": "` + btnPayload + `",
+    "text": "` + btnText + `"
+  }
+}`
+        },
+        {
+          label: `PASO 04 · SEGURIDAD Y RESPUESTA INMEDIATA`,
+          cost: `Latencia objetivo < 50 ms`,
+          title: `Express valida HMAC-SHA256 y responde HTTP 200 inmediato`,
+          desc: `El middleware verifica x-hub-signature-256 contra META_APP_SECRET y ejecuta res.sendStatus(200) antes de consultar SQL Server para evitar reintentos de Meta.`,
+          status: `PENDIENTE (en cola)`,
+          msgid: `wamid.HBgL56912345678_IN`,
+          windowState: `Activa (24h)`,
+          payloadTitle: `Express · webhook.routes.js`,
+          payloadCode: `verifyMetaSignature(req); // Valida x-hub-signature-256
+res.sendStatus(200);      // Acuse inmediato a Meta
+await processButtonEvent(msg.from, msg.button.text, msg.id);`
+        },
+        {
+          label: `PASO 05 · PERSISTENCIA ATÓMICA T-SQL`,
+          cost: `Costo: $0 (BD interna)`,
+          title: `Stored Procedure actualiza estado a ` + targetStatus,
+          desc: `dbo.sp_process_whatsapp_response localiza la citación más reciente de 56912345678, actualiza status, last_whatsapp_msg_id y updated_at, y retorna datos por OUTPUT.`,
+          status: targetStatus,
+          msgid: `wamid.HBgL56912345678_IN`,
+          windowState: `Activa (24h)`,
+          payloadTitle: `T-SQL · dbo.sp_process_whatsapp_response`,
+          payloadCode: `EXEC dbo.sp_process_whatsapp_response
+  @p_phone = '56912345678',
+  @p_new_status = '` + targetStatus + `',
+  @p_msg_id = 'wamid.HBgL56912345678_IN',
+  @p_interview_id OUTPUT, @p_candidate_name OUTPUT, @p_job_position OUTPUT;`
+        },
+        {
+          label: `PASO 06 · ACUSE EN VENTANA 24H`,
+          cost: `Costo: $0 CLP (sin tarifa extra)`,
+          title: `Sistema envía confirmación libre al postulante sin costo`,
+          desc: `Dentro de las 24 horas posteriores a la plantilla Utility, el acuse de texto libre enviado por el backend tiene costo $0 y cierra el ciclo en el panel RR.HH.`,
+          status: targetStatus,
+          msgid: `wamid.HBgL56912345678_ACK`,
+          windowState: `Cerrada con éxito ($0 extra)`,
+          payloadTitle: `Outbound · Texto libre dentro de 24h`,
+          payloadCode: `{
+  "messaging_product": "whatsapp",
+  "to": "56912345678",
+  "type": "text",
+  "text": {
+    "body": "` + replyText + `"
+  }
+}`
+        }
+      ];
+    }
+
+    function setFlowAction(action) {
+      appState.flowAction = action;
+      const btnConf = document.getElementById('flow-act-confirmar');
+      const btnReag = document.getElementById('flow-act-reagendar');
+      if (btnConf) {
+        btnConf.className = action === 'confirmar' ? 'btn btn--compact btn--primary' : 'btn btn--compact btn--secondary';
+      }
+      if (btnReag) {
+        btnReag.className = action === 'reagendar' ? 'btn btn--compact btn--primary' : 'btn btn--compact btn--secondary';
+      }
+      renderFlowStep();
+      persistState();
+    }
+
+    function selectFlowStep(idx) {
+      appState.flowStep = idx;
+      renderFlowStep();
+      persistState();
+    }
+
+    function renderFlowStep() {
+      const steps = getFlowSteps(appState.flowAction);
+      const step = steps[appState.flowStep] || steps[0];
+
+      const btns = document.querySelectorAll('.flow-step-btn');
+      btns.forEach(function (b, idx) {
+        b.classList.toggle('is-active', idx === appState.flowStep);
+      });
+
+      const elLabel = document.getElementById('flow-step-label');
+      const elCost = document.getElementById('flow-cost-badge');
+      const elTitle = document.getElementById('flow-step-title');
+      const elDesc = document.getElementById('flow-step-desc');
+      const elStatus = document.getElementById('flow-sql-status');
+      const elMsgId = document.getElementById('flow-sql-msgid');
+      const elWin = document.getElementById('flow-window-state');
+      const elPTitle = document.getElementById('flow-payload-title');
+      const elPCode = document.getElementById('flow-payload-code');
+
+      if (elLabel) elLabel.textContent = step.label;
+      if (elCost) elCost.textContent = step.cost;
+      if (elTitle) elTitle.textContent = step.title;
+      if (elDesc) elDesc.textContent = step.desc;
+      if (elStatus) elStatus.textContent = step.status;
+      if (elMsgId) elMsgId.textContent = step.msgid;
+      if (elWin) elWin.textContent = step.windowState;
+      if (elPTitle) elPTitle.textContent = step.payloadTitle;
+      if (elPCode) elPCode.textContent = step.payloadCode;
+    }
+
+    function formatCLP(val) {
+      return '$' + Math.round(val).toLocaleString('es-CL') + ' CLP';
+    }
+
+    function onApplicantsSlider(val) {
+      const num = Math.max(100, Number(val) || 1000);
+      const numInput = document.getElementById('input-applicants');
+      if (numInput) numInput.value = num;
+      appState.monthlyApplicants = num;
+      updateCostCalculator();
+      persistState();
+    }
+
+    function onApplicantsNumber(val) {
+      const num = Math.max(100, Math.min(50000, Number(val) || 1000));
+      const slider = document.getElementById('slider-applicants');
+      if (slider) slider.value = Math.min(6000, num);
+      appState.monthlyApplicants = num;
+      updateCostCalculator();
+      persistState();
+    }
+
+    function setApplicantsPreset(val) {
+      const slider = document.getElementById('slider-applicants');
+      const numInput = document.getElementById('input-applicants');
+      if (slider) slider.value = Math.min(6000, val);
+      if (numInput) numInput.value = val;
+      appState.monthlyApplicants = val;
+      updateCostCalculator();
+      persistState();
+    }
+
+    function updateCostCalculator() {
+      const n = appState.monthlyApplicants || 1000;
+      const fx = 970; // CLP por USD referencial del informe
+      const metaUsd = n * 0.025;
+      const metaClp = metaUsd * fx;
+
+      // Twilio: Meta + $0.005 USD por mensaje saliente + 70% respuestas + 70% acuse (~2.4 msgs por contacto)
+      const twilioUsd = metaUsd + (n * 2.4 * 0.005);
+      // Sirena / Zenvia base ~99 USD + costo Meta
+      const sirenaUsd = 99 + metaUsd;
+      // Chattigo Grow-Up base ~195 USD + Meta + 10% fee
+      const chattigoUsd = 195 + (metaUsd * 1.10);
+
+      const savingsClp = (chattigoUsd - metaUsd) * fx;
+
+      const elClp = document.getElementById('calc-meta-clp');
+      const elUsd = document.getElementById('calc-meta-usd');
+      const elSav = document.getElementById('calc-savings-clp');
+
+      if (elClp) elClp.textContent = formatCLP(metaClp);
+      if (elUsd) elUsd.textContent = '$' + metaUsd.toFixed(2) + ' USD / mes';
+      if (elSav) elSav.textContent = '~' + formatCLP(savingsClp) + ' / mes';
+
+      renderCostChart([metaUsd, twilioUsd, sirenaUsd, chattigoUsd]);
+    }
+
+    function renderCostChart(values) {
+      const canvas = document.getElementById('cost-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const blue = styles.getPropertyValue('--data-1').trim();
+      const gray = styles.getPropertyValue('--data-context').trim();
+      const gridColor = styles.getPropertyValue('--outline-variant').trim();
+      const textColor = styles.getPropertyValue('--on-surface-variant').trim();
+      const inkColor = styles.getPropertyValue('--on-surface').trim();
+
+      const data = {
+        labels: ['Meta Cloud Directo', 'Twilio API', 'Sirena / Zenvia', 'Chattigo Base'],
+        datasets: [{
+          label: 'Costo mensual estimado (USD)',
+          data: values.map(function (v) { return Number(v.toFixed(2)); }),
+          backgroundColor: [blue, gray, gray, gray],
+          borderWidth: 0,
+          borderRadius: 0
+        }]
+      };
+
+      if (costChartInstance) {
+        costChartInstance.data.datasets[0].data = data.datasets[0].data;
+        costChartInstance.update();
+        return;
+      }
+
+      costChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: inkColor,
+              cornerRadius: 0,
+              callbacks: {
+                label: function (ctx) {
+                  return '$' + ctx.parsed.y.toFixed(2) + ' USD (~' + formatCLP(ctx.parsed.y * 970) + ')';
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor, font: { family: 'IBM Plex Mono', size: 11 } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: {
+                color: textColor,
+                font: { family: 'IBM Plex Mono', size: 11 },
+                callback: function (val) { return '$' + val; }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function selectDiagnosticCase(key) {
+      const item = DIAGNOSTICS[key] || DIAGNOSTICS.get_ok;
+      appState.activeTestCase = key;
+
+      const sel = document.getElementById('diag-select');
+      const reqT = document.getElementById('diag-req-title');
+      const reqC = document.getElementById('diag-req-code');
+      const resT = document.getElementById('diag-res-title');
+      const resC = document.getElementById('diag-res-code');
+
+      if (sel) sel.value = key;
+      if (reqT) reqT.textContent = item.reqTitle;
+      if (reqC) reqC.textContent = item.reqCode;
+      if (resT) resT.textContent = item.resTitle;
+      if (resC) resC.textContent = item.resCode;
+      persistState();
+    }
+
+    function showStatusBanner(msg) {
+      const banner = document.getElementById('status-banner');
+      const textEl = document.getElementById('status-banner-text');
+      if (textEl) textEl.textContent = msg;
+      if (banner) banner.classList.add('is-visible');
+    }
+
+    function hideStatusBanner() {
+      const banner = document.getElementById('status-banner');
+      if (banner) banner.classList.remove('is-visible');
+    }
+
+    function handleResetProgress(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        const span = btn.querySelector('span');
+        if (span) span.textContent = 'Confirmar reinicio';
+        setTimeout(function () {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            if (span) span.textContent = 'Reiniciar verificación';
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      const span = btn.querySelector('span');
+      if (span) span.textContent = 'Reiniciar verificación';
+
+      Object.keys(appState.prereqs).forEach(function (k) { appState.prereqs[k] = false; });
+      Object.keys(appState.stages).forEach(function (k) { appState.stages[k] = false; });
+      Object.keys(appState.validations).forEach(function (k) { appState.validations[k] = false; });
+      updateProgressUI();
+      persistState();
+      showStatusBanner('Progreso de verificación reiniciado a cero.');
+    }
+
+    function exportDeploymentReport() {
+      const lines = [
+        'GUÍA RÁPIDA DE DESPLIEGUE TÉCNICO: WHATSAPP CLOUD API + SQL SERVER + NODE.JS',
+        '==========================================================================',
+        '',
+        '1. ESTADO DE PRE-REQUISITOS DE INFRAESTRUCTURA',
+        '  [' + (appState.prereqs.p1 ? 'X' : ' ') + '] SQL Server 2017+ (Puerto TCP 1433) y SSMS',
+        '  [' + (appState.prereqs.p2 ? 'X' : ' ') + '] Node.js 18+ LTS y PM2',
+        '  [' + (appState.prereqs.p3 ? 'X' : ' ') + '] Dominio público HTTPS y Proxy Inverso NGINX',
+        '  [' + (appState.prereqs.p4 ? 'X' : ' ') + '] Meta Business Suite verificado + medio de pago USD',
+        '  [' + (appState.prereqs.p5 ? 'X' : ' ') + '] WhatsApp Cloud API v19.0 + plantilla UTILITY aprobada',
+        '',
+        '2. ETAPAS DE INSTALACIÓN',
+        '  [' + (appState.stages.s1 ? 'X' : ' ') + '] Etapa 1: Ejecución T-SQL (tablas y 4 Stored Procedures)',
+        '  [' + (appState.stages.s2 ? 'X' : ' ') + '] Etapa 2: Dependencias npm (express, mssql, axios, dotenv)',
+        '  [' + (appState.stages.s3 ? 'X' : ' ') + '] Etapa 3: Variables .env y configuración NGINX HTTPS',
+        '  [' + (appState.stages.s4 ? 'X' : ' ') + '] Etapa 4: Proceso PM2 persistente y startup',
+        '  [' + (appState.stages.s5 ? 'X' : ' ') + '] Etapa 5: Handshake GET y suscripción webhook messages',
+        '',
+        '3. VALIDACIÓN RÁPIDA',
+        '  [' + (appState.validations.v1 ? 'X' : ' ') + '] Prueba 1: Handshake GET 200 OK',
+        '  [' + (appState.validations.v2 ? 'X' : ' ') + '] Prueba 2: Simulación POST Quick Reply type:button',
+        '  [' + (appState.validations.v3 ? 'X' : ' ') + '] Prueba 3: Auditoría dbo.interviews en SQL Server',
+        '  [' + (appState.validations.v4 ? 'X' : ' ') + '] Prueba 4: Salud PM2 y NGINX',
+        '',
+        '4. ESTIMACIÓN FINANCIERA PARA VOLUMEN CONFIGURADO (' + appState.monthlyApplicants + ' postulantes/mes)',
+        '  - Tarifa Utility Chile (+56): $0.025 USD (~$24 CLP por ventana 24h)',
+        '  - Costo mensual Meta Directo: $' + (appState.monthlyApplicants * 0.025).toFixed(2) + ' USD (~' + formatCLP(appState.monthlyApplicants * 0.025 * 970) + ')',
+        '  - Respuestas Quick Reply y acuses dentro de 24h: $0 CLP',
+        '  - Licenciamiento por usuario/reclutador: $0 CLP'
+      ];
+      const content = lines.join('\n');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'guia-despliegue-whatsapp-sqlserver.txt'
+        });
+        showStatusBanner('Informe técnico exportado como guia-despliegue-whatsapp-sqlserver.txt.');
+      } else {
+        showStatusBanner('Resumen listo para impresión o descarga en entorno Notebook.');
+      }
+    }
+
+    function printGuide() {
+      window.print();
+    }
+
+    function applyRestoredState(saved) {
+      if (!saved || typeof saved !== 'object') return;
+      if (saved.prereqs) Object.assign(appState.prereqs, saved.prereqs);
+      if (saved.stages) Object.assign(appState.stages, saved.stages);
+      if (saved.validations) Object.assign(appState.validations, saved.validations);
+      if (saved.activeArtifactTab && ARTIFACTS[saved.activeArtifactTab]) {
+        appState.activeArtifactTab = saved.activeArtifactTab;
+      }
+      if (typeof saved.flowStep === 'number') appState.flowStep = saved.flowStep;
+      if (saved.flowAction) appState.flowAction = saved.flowAction;
+      if (typeof saved.monthlyApplicants === 'number') appState.monthlyApplicants = saved.monthlyApplicants;
+      if (saved.activeTestCase && DIAGNOSTICS[saved.activeTestCase]) {
+        appState.activeTestCase = saved.activeTestCase;
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          applyRestoredState(saved);
+        } catch (err) {
+          console.error('Error recuperando estado:', err.message);
+        }
+      }
+
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+
+      const activeTabBtn = document.querySelector('[data-artifact="' + appState.activeArtifactTab + '"]');
+      selectArtifactTab(appState.activeArtifactTab, activeTabBtn);
+      setFlowAction(appState.flowAction);
+      setApplicantsPreset(appState.monthlyApplicants);
+      selectDiagnosticCase(appState.activeTestCase);
+      updateProgressUI();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
